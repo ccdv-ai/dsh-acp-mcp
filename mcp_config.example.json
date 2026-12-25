@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dsh-acp": {
+      "command": "node",
+      "args": ["/path/to/dsh-acp-mcp/server.mjs"],
+      "env": {
+        "DSH_PERMISSION_MODE": "read-only"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dsh-acp-mcp",
+  "version": "0.4.0",
+  "license": "MIT",
+  "description": "Zero-dependency MCP stdio bridge from any MCP client to DeepSeek Harness over ACP, with bounded turns, cancellation and safe session management.",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "dsh-acp-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/client.test.mjs test/mcp.test.mjs test/installer.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

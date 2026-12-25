@@ -1,0 +1,46 @@
+# Example OpenAI-compatible provider for the DSH `acp` profile.
+# Never put plaintext API keys here: apiKeyEnv references a credential configured
+# in DSH (Models page / credential store). Replace the endpoint and models.
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      local:
+        displayName: local
+        apiKeyEnv: LOCAL_API_KEY
+        api: openai-completions
+        baseURL: https://your-openai-compatible-endpoint.example/v1
+        models:
+          - id: model1
+            name: model1
+            contextWindow: 200000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: high
+              high: max
+          - id: model2
+            name: model2
+            contextWindow: 200000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: medium
+              high: xhigh
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: local
+    model: model1
+    reasoningEffort: high
+- id: acp
+  name: "@deepseek-ai/dsh-acp"
+  config:
+    provider: local
+    model: model1
