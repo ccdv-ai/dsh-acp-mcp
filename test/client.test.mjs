@@ -435,4 +435,24 @@ test("duplicate tool_call merges metadata instead of overwriting non-null fields
     kind: "read",
     status: "completed",
   });
+  unit._handleSessionUpdate(
+    { sessionId: "s_merge", update: { sessionUpdate: "tool_call_update", toolCallId: "tc1", title: null, kind: null, status: null } },
+    proc
+  );
+  assert.deepEqual(turn.toolCalls.get("tc1"), {
+    toolCallId: "tc1",
+    title: "Read file",
+    kind: "read",
+    status: "completed",
+  });
+});
+
+test("sessionClose purges stale activeSessions entry even if session/close rejects", async () => {
+  const unit = new DshAcpClient();
+  const proc = { __dshGeneration: 1, exitCode: null, signalCode: null };
+  unit.proc = proc;
+  unit.activeSessions.set("s_fail", { cwd: "C:\\tmp", proc, generation: 1 });
+  unit._sendRequest = () => Promise.reject(new Error("close failed"));
+  await assert.rejects(() => unit.sessionClose("s_fail"), /close failed/);
+  assert.equal(unit.activeSessions.has("s_fail"), false);
 });
