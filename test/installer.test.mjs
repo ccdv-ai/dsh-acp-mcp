@@ -58,7 +58,7 @@ test("installer creates a missing config without inventing a backup", async (t) 
   assert.equal(result.code, 0, result.stderr);
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   assert.deepEqual(config, { mcpServers: { "dsh-acp": { command: "node", args: [serverPath] } } });
-  assert.deepEqual(fs.readdirSync(path.dirname(configPath)), ["mcp.json"]);
+  assert.deepEqual(fs.readdirSync(path.dirname(configPath)).sort(), ["mcp.json", "skills"]);
 });
 
 test("invalid JSON and invalid roots are left byte-for-byte intact without backup or temp file", async (t) => {
@@ -167,4 +167,19 @@ test("installer updates symlink target instead of replacing the symlink when sup
   assert.equal(result.code, 0, result.stderr);
   assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
   assert.equal(JSON.parse(fs.readFileSync(target, "utf8")).mcpServers["dsh-acp"].command, "node");
+});
+
+test("installer installs companion skill by default and respects --skip-skills", async (t) => {
+  const dir = tmpDir(t);
+  const configPath = path.join(dir, "mcp_config.json");
+  const skillPath = path.join(dir, "skills", "dsh-acp-delegation", "SKILL.md");
+
+  const skipped = await run(["--config", configPath, "--skip-skills"]);
+  assert.equal(skipped.code, 0, skipped.stderr);
+  assert.equal(fs.existsSync(skillPath), false);
+
+  const installed = await run(["--config", configPath]);
+  assert.equal(installed.code, 0, installed.stderr);
+  assert.equal(fs.existsSync(skillPath), true);
+  assert.match(fs.readFileSync(skillPath, "utf8"), /name: dsh-acp-delegation/);
 });

@@ -98,6 +98,7 @@ function uniqueBackupPath(configPath, now) {
 export async function updateMcpConfig({
   configPath,
   serverJs,
+  installSkills = false,
   lockTimeoutMs = DEFAULT_LOCK_TIMEOUT_MS,
   staleLockMs = DEFAULT_STALE_LOCK_MS,
   now = new Date(),
@@ -177,8 +178,24 @@ export async function updateMcpConfig({
       log(`Already up to date: ${configPath}`);
     }
     log(`dsh-acp -> ${serverJs}`);
+    let skillPath = null;
+    if (installSkills) {
+      const sourceSkill = path.join(path.dirname(serverJs), "skills", "dsh-acp-delegation", "SKILL.md");
+      if (fs.existsSync(sourceSkill) && fs.statSync(sourceSkill).isFile()) {
+        skillPath = path.join(path.dirname(configPath), "skills", "dsh-acp-delegation", "SKILL.md");
+        const content = fs.readFileSync(sourceSkill, "utf8");
+        const existing = fs.existsSync(skillPath) ? fs.readFileSync(skillPath, "utf8") : null;
+        if (existing !== content) {
+          fs.mkdirSync(path.dirname(skillPath), { recursive: true });
+          fs.writeFileSync(skillPath, content, "utf8");
+          log(`Skill installed: ${skillPath}`);
+        } else {
+          log(`Skill already up to date: ${skillPath}`);
+        }
+      }
+    }
     log("Done. Reload MCP servers in Antigravity (Settings/Customizations > MCP Servers > Refresh).");
-    return { configPath, backupPath, entry, changed };
+    return { configPath, backupPath, entry, changed, skillPath };
   } finally {
     if (temporaryPath) try { fs.unlinkSync(temporaryPath); } catch {}
     release();
@@ -200,12 +217,17 @@ export function parseArgs(argv) {
   const options = {
     configPath: process.env.MCP_CONFIG_FILE || path.join(os.homedir(), ".gemini", "config", "mcp_config.json"),
     serverJs: process.env.MCP_SERVER_JS || path.join(scriptDir, "..", "server.mjs"),
+    installSkills: true,
     lockTimeoutMs: parseEnvNumber("MCP_INSTALL_LOCK_TIMEOUT_MS", DEFAULT_LOCK_TIMEOUT_MS, 1),
     staleLockMs: parseEnvNumber("MCP_INSTALL_STALE_LOCK_MS", DEFAULT_STALE_LOCK_MS, 0),
   };
   const valueFlags = new Set(["--config", "--server", "--lock-timeout-ms", "--stale-lock-ms"]);
   for (let index = 0; index < argv.length; index++) {
     const flag = argv[index];
+    if (flag === "--skip-skills") {
+      options.installSkills = false;
+      continue;
+    }
     if (!valueFlags.has(flag)) throw new Error(`Unknown or invalid installer option: ${flag}`);
     const value = argv[++index];
     if (value === undefined) throw new Error(`Missing value for ${flag}`);

@@ -56,7 +56,8 @@ Both launchers run the same Node installer, [scripts/update-mcp-config.mjs](scri
 - creates a timestamped backup `mcp_config.json.<timestamp>.bak` before modifying an existing file;
 - writes via temp file in the same directory + atomic rename;
 - serializes concurrent installers with `mcp_config.json.lock` (bounded 10s wait, stale lock recovery);
-- fails safely without modifying the original file on invalid JSON or invalid roots/entries.
+- fails safely without modifying the original file on invalid JSON or invalid roots/entries;
+- also installs [skills/dsh-acp-delegation/SKILL.md](skills/dsh-acp-delegation/SKILL.md) into `<config-dir>/skills/dsh-acp-delegation/` (pass `--skip-skills` to opt out).
 
 Useful flags: `--config <path>`, `--server <path>`, `--lock-timeout-ms <n>`, `--stale-lock-ms <n>` (env equivalents: `MCP_CONFIG_FILE`, `MCP_SERVER_JS`, `MCP_INSTALL_LOCK_TIMEOUT_MS`, `MCP_INSTALL_STALE_LOCK_MS`).
 
