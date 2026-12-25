@@ -447,7 +447,7 @@ test("duplicate tool_call merges metadata instead of overwriting non-null fields
   });
 });
 
-test("sessionClose purges stale activeSessions entry even if session/close rejects", async () => {
+test("sessionClose purges stale activeSessions when idle but keeps it while a turn is still active", async () => {
   const unit = new DshAcpClient();
   const proc = { __dshGeneration: 1, exitCode: null, signalCode: null };
   unit.proc = proc;
@@ -455,4 +455,12 @@ test("sessionClose purges stale activeSessions entry even if session/close rejec
   unit._sendRequest = () => Promise.reject(new Error("close failed"));
   await assert.rejects(() => unit.sessionClose("s_fail"), /close failed/);
   assert.equal(unit.activeSessions.has("s_fail"), false);
+
+  unit.activeSessions.set("s_busy", { cwd: "C:\\tmp", proc, generation: 1 });
+  const turn = unit._createTurn("s_busy", "read_only", undefined, proc);
+  unit._sendNotification = () => {};
+  await assert.rejects(() => unit.sessionClose("s_busy"), /close failed/);
+  assert.equal(unit.activeSessions.has("s_busy"), true);
+  assert.equal(unit.turnsById.has(turn.turnId), true);
+  unit._clearTurnTimers(turn);
 });
