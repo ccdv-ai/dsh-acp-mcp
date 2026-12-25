@@ -4,7 +4,7 @@ Zero-dependency MCP `stdio` bridge (JSON-RPC 2.0) between any MCP client and **D
 
 ## Quick Install (`npx`)
 
-No `git clone` or hardcoded path needed on Linux, macOS, or Windows (requires Node.js ≥ 18, `npx`, and `dsh --profile acp`):
+No `git clone` or hardcoded path needed on Linux, macOS, or Windows (requires **Node.js ≥ 18**, `npx`, and `dsh --profile acp`). Add this to `~/.gemini/config/mcp_config.json` (or `%USERPROFILE%\.gemini\config\mcp_config.json` on Windows), then reload MCP servers in Antigravity:
 
 ```json
 {
