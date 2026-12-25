@@ -17,7 +17,7 @@ test("MCP negotiation, 11 tools, malformed messages and invalid arguments keep t
 
   const newer = await peer.request("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1" } });
   assert.equal(newer.result.protocolVersion, "2025-03-26");
-  assert.equal(known.result.serverInfo.version, "0.4.0");
+  assert.equal(known.result.serverInfo.version, "0.4.1");
   assert.match(known.result.instructions, /DSH_PERMISSION_MODE=read-only/);
   const unknown = await peer.request("initialize", { protocolVersion: "2099-01-01", capabilities: {}, clientInfo: { name: "test", version: "1" } });
   assert.equal(unknown.result.protocolVersion, "2024-11-05");
