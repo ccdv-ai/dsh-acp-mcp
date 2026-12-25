@@ -2,6 +2,26 @@
 
 Zero-dependency MCP `stdio` bridge (JSON-RPC 2.0) between any MCP client and **DeepSeek Harness** running in ACP mode (`dsh --profile acp`). Exposes 11 tools to create, resume, and close sessions, send synchronous or background prompts, inspect or cancel turns, change session configuration, and restart the ACP subprocess safely.
 
+## Quick Install (`npx`)
+
+No `git clone` or hardcoded path needed on Linux, macOS, or Windows (requires Node.js ≥ 18, `npx`, and `dsh --profile acp`):
+
+```json
+{
+  "mcpServers": {
+    "dsh-acp": {
+      "command": "npx",
+      "args": ["-y", "github:ccdv-ai/dsh-acp-mcp"],
+      "env": {
+        "DSH_PERMISSION_MODE": "read-only"
+      }
+    }
+  }
+}
+```
+
+Remove `"env"` (or omit `DSH_PERMISSION_MODE`) if you want DSH's default permission mode instead of a read-only sandbox.
+
 ## Prerequisites: Two Separate Runtimes
 
 | Component | Version / Install |
